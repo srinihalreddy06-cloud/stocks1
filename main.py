@@ -66,8 +66,8 @@ def main():
     print(f"Analysis completed: {successful}/{len(INDICES)} indices successful.")
     print("=" * 60)
 
-    if successful == 0:
-        raise RuntimeError("Analysis failed for all indices.")
+    if successful < len(INDICES):
+        raise RuntimeError("Analysis failed for one or more indices.")
 
 
 if __name__ == "__main__":

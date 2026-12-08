@@ -11,18 +11,16 @@ It downloads historical OHLCV data from Yahoo Finance using `yfinance`, calculat
 ## 1. Project structure
 
 ```text
-market_analysis/
+stocks1/
+├── .github/workflows/daily-analysis.yml
 ├── main.py
+├── data.py
+├── indicators.py
+├── analysis.py
+├── charts.py
 ├── requirements.txt
 ├── README.md
-├── .gitignore
-├── market_analysis/
-│   ├── __init__.py
-│   ├── data.py
-│   ├── indicators.py
-│   ├── analysis.py
-│   └── charts.py
-└── output/
+└── output/          (created when you run main.py)
     └── charts/
 ```
 
