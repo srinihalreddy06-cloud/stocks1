@@ -1,12 +1,14 @@
+
 from pathlib import Path
 
-from market_analysis.data import download_index_data
-from market_analysis.indicators import add_indicators
-from market_analysis.analysis import print_market_summary
-from market_analysis.charts import save_chart
+# Import modules directly from the repository root
+from data import download_index_data
+from indicators import add_indicators
+from analysis import print_market_summary
+from charts import save_chart
 
 
-# You can change these settings later.
+# Analysis settings
 PERIOD = "1y"
 INTERVAL = "1d"
 
@@ -21,7 +23,7 @@ INDICES = {
 
 
 def main():
-    OUTPUT_DIR.mkdir(exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     CHART_DIR.mkdir(parents=True, exist_ok=True)
 
     print("=" * 60)
@@ -29,13 +31,20 @@ def main():
     print("=" * 60)
     print(f"Period: {PERIOD} | Interval: {INTERVAL}")
     print("Source: Yahoo Finance (via yfinance)")
-    print("This is educational analysis, not a trading recommendation.\n")
+    print("Educational analysis, not a trading recommendation.\n")
+
+    successful = 0
 
     for index_name, ticker in INDICES.items():
         print(f"\nDownloading {index_name} ({ticker})...")
 
         try:
-            data = download_index_data(ticker, period=PERIOD, interval=INTERVAL)
+            data = download_index_data(
+                ticker,
+                period=PERIOD,
+                interval=INTERVAL
+            )
+
             data = add_indicators(data)
 
             csv_path = OUTPUT_DIR / f"{index_name.lower()}_analysis.csv"
@@ -45,14 +54,22 @@ def main():
             save_chart(data, index_name, chart_path)
             print_market_summary(data, index_name)
 
-            print(f"CSV saved:   {csv_path}")
+            print(f"CSV saved: {csv_path}")
             print(f"Chart saved: {chart_path}")
+
+            successful += 1
 
         except Exception as error:
             print(f"Could not analyse {index_name}: {error}")
 
-    print("\nFinished. Check the output folder for reports and charts.")
+    print("\n" + "=" * 60)
+    print(f"Analysis completed: {successful}/{len(INDICES)} indices successful.")
+    print("=" * 60)
+
+    if successful == 0:
+        raise RuntimeError("Analysis failed for all indices.")
 
 
 if __name__ == "__main__":
     main()
+
