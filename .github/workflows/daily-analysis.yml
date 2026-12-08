@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
   analyse:
@@ -35,6 +37,14 @@ jobs:
       - name: Run SENSEX and BANK NIFTY analysis
         run: python main.py
 
+      - name: Build website
+        run: python build_site.py
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: output
+
       - name: Upload reports and charts
         if: always()
         uses: actions/upload-artifact@v4
@@ -45,3 +55,14 @@ jobs:
             output/charts/*.png
           if-no-files-found: warn
           retention-days: 14
+
+  deploy:
+    needs: analyse
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
